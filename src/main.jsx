@@ -31,18 +31,17 @@ function Countdown({ t }) {
   return <div className="countdown">{[t.days, t.hours, t.minutes, t.seconds].map((label, i) => <div className="count-unit" key={label}><b>{String(values[i]).padStart(2, '0')}</b><span>{label}</span></div>)}</div>;
 }
 
-function MemoriesSlideshow({ photos, slide, setSlide, move, lang, t }) {
-  const touchStart = useRef(0);
+function MemoriesGallery({ photos, lang, t }) {
   return <section className="memories-section" id="memories">
-    <div className="memories-photo-stage" onTouchStart={e => { touchStart.current = e.changedTouches[0].screenX; }} onTouchEnd={e => { const dx = e.changedTouches[0].screenX - touchStart.current; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); }}>
-      <AnimatePresence mode="sync"><motion.img key={photos[slide].src} className="memory-backdrop" src={photos[slide].src} alt={photos[slide].alt} style={{ objectPosition: photos[slide].position }} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1 }} /></AnimatePresence>
-      <div className="memories-overlay" /><div className="memories-border" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
-      <div className="memory-sparkle" aria-hidden="true">✧　　　✦　　　✧</div>
+    <div className="memories-gallery" aria-label={lang === 'mr' ? 'आमच्या आठवणींचे फोटो' : 'Our memory photos'}>
+      {photos.map((photo, i) => <figure className={`memory-tile memory-tile-${i + 1}`} key={photo.src}>
+        <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.position }} />
+        <span>{String(i + 1).padStart(2, '0')}</span>
+      </figure>)}
     </div>
     <motion.div className="memories-card" key={lang + '-memories'} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
       <p className="memory-kicker">{lang === 'mr' ? 'आमच्या प्रेमकहाणीची झलक' : 'A little film of us'}</p><h2>{t.memories}</h2><p>{t.memoriesSub}</p>
-      <div className="memory-controls"><button aria-label="Previous photo" onClick={() => move(-1)}><ArrowLeft size={18} /></button><div className="memory-dots">{photos.map((p, i) => <button key={p.src} className={i === slide ? 'active' : ''} aria-label={`Photo ${i + 1}`} aria-pressed={i === slide} onClick={() => setSlide(i)} />)}</div><button aria-label="Next photo" onClick={() => move(1)}><ArrowRight size={18} /></button></div>
-      <small>{String(slide + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
+      <small>{lang === 'mr' ? 'या खास क्षणांच्या आठवणी जपून ठेवूया' : 'Keeping these special moments close'}</small>
     </motion.div>
   </section>;
 }
@@ -52,7 +51,6 @@ function App() {
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [slide, setSlide] = useState(0);
   const [burst, setBurst] = useState(0);
   const [audioError, setAudioError] = useState(false);
   const audioRef = useRef(null);
@@ -60,7 +58,6 @@ function App() {
   const reduce = useReducedMotion();
 
   useEffect(() => { document.documentElement.lang = lang; document.title = lang === 'mr' ? 'चि. सचिन & चि. सौ. का. आरती | शुभविवाह' : 'Sachin & Aarti | Wedding'; }, [lang]);
-  useEffect(() => { if (reduce) return; const id = setInterval(() => setSlide(s => (s + 1) % photos.length), 6800); return () => clearInterval(id); }, [reduce]);
 
   const toggleMusic = async () => {
     const audio = audioRef.current;
@@ -72,8 +69,6 @@ function App() {
     setOpened(true); setBurst(n => n + 1);
     try { await audioRef.current?.play(); setPlaying(true); } catch { setAudioError(true); }
   };
-  const move = (by) => setSlide(s => (s + by + photos.length) % photos.length);
-  let touchStart = 0;
 
   return <div className="app-shell">
     <audio ref={audioRef} src={`${A}wedding-song.mp3`} preload="metadata" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
@@ -141,7 +136,7 @@ function App() {
         </div>
       </section>
 
-      <MemoriesSlideshow photos={photos} slide={slide} setSlide={setSlide} move={move} lang={lang} t={t} />
+      <MemoriesGallery photos={photos} lang={lang} t={t} />
 
       <section className="film-section" id="film">
         <div className="section-heading"><span className="heading-ornament">❧</span><p>{t.filmSub}</p><h2>{t.film}</h2><div className="heading-rule"><i /><Flower2 size={19} /><i /></div></div>
