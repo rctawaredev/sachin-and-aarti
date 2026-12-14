@@ -31,6 +31,22 @@ function Countdown({ t }) {
   return <div className="countdown">{[t.days, t.hours, t.minutes, t.seconds].map((label, i) => <div className="count-unit" key={label}><b>{String(values[i]).padStart(2, '0')}</b><span>{label}</span></div>)}</div>;
 }
 
+function MemoriesSlideshow({ photos, slide, setSlide, move, lang, t }) {
+  const touchStart = useRef(0);
+  return <section className="memories-section" id="memories">
+    <div className="memories-photo-stage" onTouchStart={e => { touchStart.current = e.changedTouches[0].screenX; }} onTouchEnd={e => { const dx = e.changedTouches[0].screenX - touchStart.current; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); }}>
+      <AnimatePresence mode="sync"><motion.img key={photos[slide].src} className="memory-backdrop" src={photos[slide].src} alt={photos[slide].alt} style={{ objectPosition: photos[slide].position }} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1 }} /></AnimatePresence>
+      <div className="memories-overlay" /><div className="memories-border" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
+      <div className="memory-sparkle" aria-hidden="true">✧　　　✦　　　✧</div>
+    </div>
+    <motion.div className="memories-card" key={lang + '-memories'} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+      <p className="memory-kicker">{lang === 'mr' ? 'आमच्या प्रेमकहाणीची झलक' : 'A little film of us'}</p><h2>{t.memories}</h2><p>{t.memoriesSub}</p>
+      <div className="memory-controls"><button aria-label="Previous photo" onClick={() => move(-1)}><ArrowLeft size={18} /></button><div className="memory-dots">{photos.map((p, i) => <button key={p.src} className={i === slide ? 'active' : ''} aria-label={`Photo ${i + 1}`} aria-pressed={i === slide} onClick={() => setSlide(i)} />)}</div><button aria-label="Next photo" onClick={() => move(1)}><ArrowRight size={18} /></button></div>
+      <small>{String(slide + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
+    </motion.div>
+  </section>;
+}
+
 function App() {
   const [lang, setLang] = useState('mr');
   const [opened, setOpened] = useState(false);
@@ -125,16 +141,7 @@ function App() {
         </div>
       </section>
 
-      <section className="memories-section" id="memories" onTouchStart={e => touchStart = e.changedTouches[0].screenX} onTouchEnd={e => { const dx = e.changedTouches[0].screenX - touchStart; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); }}>
-        <AnimatePresence mode="sync"><motion.img key={photos[slide].src} className="memory-backdrop" src={photos[slide].src} alt={photos[slide].alt} style={{ objectPosition: photos[slide].position }} initial={{ opacity: 0, scale: 1.1 }} animate={{ opacity: 1, scale: 1.015 }} exit={{ opacity: 0 }} transition={{ duration: 1.25 }} /></AnimatePresence>
-        <div className="memories-overlay" /><div className="memories-border" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
-        <motion.div className="memories-card" key={lang + '-memories'} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="memory-kicker">{lang === 'mr' ? 'आमच्या प्रेमकहाणीची झलक' : 'A little film of us'}</p><h2>{t.memories}</h2><p>{t.memoriesSub}</p>
-          <div className="memory-controls"><button aria-label="Previous photo" onClick={() => move(-1)}><ArrowLeft size={18} /></button><div className="memory-dots">{photos.map((p, i) => <button key={p.src} className={i === slide ? 'active' : ''} aria-label={`Photo ${i + 1}`} aria-pressed={i === slide} onClick={() => setSlide(i)} />)}</div><button aria-label="Next photo" onClick={() => move(1)}><ArrowRight size={18} /></button></div>
-          <small>{String(slide + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small>
-        </motion.div>
-        <div className="memory-sparkle" aria-hidden="true">✧　　　✦　　　✧</div>
-      </section>
+      <MemoriesSlideshow photos={photos} slide={slide} setSlide={setSlide} move={move} lang={lang} t={t} />
 
       <section className="film-section" id="film">
         <div className="section-heading"><span className="heading-ornament">❧</span><p>{t.filmSub}</p><h2>{t.film}</h2><div className="heading-rule"><i /><Flower2 size={19} /><i /></div></div>
