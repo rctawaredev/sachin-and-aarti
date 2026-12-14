@@ -17,3 +17,10 @@
 .memories-section .memory-backdrop{inset:0 0 auto;height:48%;z-index:-3}
 .memories-section .memories-overlay{inset:0 0 auto;height:48%;z-index:-2}
 .memories-section .memories-card{position:relative;top:auto;align-self:center;margin:0 1rem 0}
+
+/* Stack the photo and memories card as separate content blocks. */
+.memories-section{display:block;min-height:0;padding:0 0 8rem;overflow:hidden;background:#1b0715}
+.memories-section .memory-backdrop{position:relative;inset:auto;display:block;width:100%;height:min(68svh,760px);z-index:0;object-fit:cover}
+.memories-section .memories-overlay{top:0;right:0;bottom:auto;left:0;height:min(68svh,760px);z-index:1}
+.memories-section .memories-border{inset:12px 2.5vw auto;height:calc(min(68svh,760px) - 24px);z-index:2}
+.memories-section .memories-card{position:relative;top:auto;z-index:3;align-self:auto;margin:2rem auto 0}
