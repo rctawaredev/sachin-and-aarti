@@ -102,7 +102,7 @@ function App() {
         <p className="invite-poem">{t.intro.split('\n').map((line, i) => <React.Fragment key={i}>{line}<br /></React.Fragment>)}</p>
         <div className="families-grid">
           <motion.article className="family-card" whileHover={reduce ? {} : { y: -5 }} transition={{ duration: .25 }}>
-            <span className="family-label">{t.groom}</span><div className="family-icon">वर</div><h3>{t.groomFamily}</h3><p>श्री नारायण महादेवराव सोळुंके<br />रा. धर्मळा, ता. केज, जि. बीड<br />यांचे कनिष्ठ चिरंजीव</p><p className="english-family">Shri Narayan Mahadeorao Solunke<br />Dharmala, Tal. Kaij, Dist. Beed<br />Youngest son</p>
+            <span className="family-label">{t.groom}</span><div className="family-icon">वर</div><h3>{t.groomFamily}</h3><p>श्री नारायण महादेवराव सोळुंके<br />रा. धर्माळा, ता. केज, जि. बीड<br />यांचे कनिष्ठ चिरंजीव</p><p className="english-family">Shri Narayan Mahadeorao Solunke<br />Dharmala, Tal. Kaij, Dist. Beed<br />Youngest son</p>
           </motion.article>
           <div className="couple-seal"><span>❋</span><small>शुभ</small></div>
           <motion.article className="family-card bride-card" whileHover={reduce ? {} : { y: -5 }} transition={{ duration: .25 }}>
